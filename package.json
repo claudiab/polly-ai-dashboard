@@ -1,0 +1,36 @@
+{
+  "name": "hydro-portal",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n web,agent -c blue,green \"npm run dev:web\" \"npm run dev:agent\"",
+    "dev:web": "next dev",
+    "dev:agent": "cd agent && uv run main.py",
+    "seed": "cd agent && uv run python -m src.seed",
+    "test:agent": "cd agent && uv run pytest -q",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@copilotkit/react-core": "^1.66.4",
+    "@copilotkit/runtime": "^1.66.4",
+    "concurrently": "^10.0.4",
+    "hono": "^4.13.1",
+    "next": "16.3.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "recharts": "^3.10.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.0",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
