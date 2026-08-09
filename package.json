@@ -1,6 +1,6 @@
 {
   "name": "hydro-portal",
-  "version": "0.1.0",
+  "version": "0.1.0.0",
   "private": true,
   "scripts": {
     "dev": "concurrently -n web,agent -c blue,green \"npm run dev:web\" \"npm run dev:agent\"",
