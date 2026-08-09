@@ -8,7 +8,9 @@ key, which is the whole invalidation story; re-seeding drops the table.
 
 import json
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timezone
+from pathlib import Path
 
 from . import db
 
@@ -22,24 +24,33 @@ CREATE TABLE IF NOT EXISTS report_cache (
 )
 """
 
+_schema_ready: set[Path] = set()
+
 
 def _connect() -> sqlite3.Connection:
     conn = sqlite3.connect(db.DB_PATH)
-    conn.execute(_DDL)
+    if db.DB_PATH not in _schema_ready:
+        conn.execute(_DDL)
+        _schema_ready.add(db.DB_PATH)
     return conn
 
 
 def get_report(client_id: int, latest_test_id: int) -> dict | None:
-    with _connect() as conn:
+    with closing(_connect()) as conn:
         row = conn.execute(
             "SELECT report_json FROM report_cache WHERE client_id = ? AND latest_test_id = ?",
             (client_id, latest_test_id),
         ).fetchone()
-    return json.loads(row[0]) if row else None
+    if row is None:
+        return None
+    try:
+        return json.loads(row[0])
+    except ValueError:  # corrupt row: treat as a miss so the report regenerates
+        return None
 
 
 def put_report(client_id: int, latest_test_id: int, report: dict) -> None:
-    with _connect() as conn:
+    with closing(_connect()) as conn, conn:
         conn.execute(
             "INSERT OR REPLACE INTO report_cache (client_id, latest_test_id, report_json, created_at)"
             " VALUES (?, ?, ?, ?)",

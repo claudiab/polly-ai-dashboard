@@ -5,6 +5,7 @@ from datetime import date
 from .norms import classify
 
 METRICS = ["body_fat_pct", "lean_mass_kg", "fat_mass_kg", "body_weight_kg"]
+DAYS_PER_MONTH = 30.44  # shared with goals.py so milestone dates match slope pacing
 
 
 def _slope_per_month(points: list[tuple[float, float]]) -> float:
@@ -18,7 +19,7 @@ def _slope_per_month(points: list[tuple[float, float]]) -> float:
     if denom == 0:
         return 0.0
     slope_per_day = sum((p[0] - mean_x) * (p[1] - mean_y) for p in points) / denom
-    return slope_per_day * 30.44
+    return slope_per_day * DAYS_PER_MONTH
 
 
 def compute_trends(tests: list[dict]) -> dict:

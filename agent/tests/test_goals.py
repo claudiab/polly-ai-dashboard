@@ -64,6 +64,20 @@ def test_retest_plateau_long_interval():
     assert rec["progress_rate_pct_per_month"] == 0.0
 
 
+def test_plan_goal_milestones_capped_for_infeasible_target():
+    # An absurd target must not enumerate an unbounded milestone list.
+    plan = plan_goal(make_history([40.0, 39.9]), 10.0)
+    assert not plan["feasible"]
+    assert len(plan["milestones"]) == 24
+
+
+def test_retest_median_of_even_gap_count():
+    # Gaps for months 1-5 are [31, 28, 31, 30] days -> true median 30.5
+    # (the old upper-middle-element shortcut returned 31).
+    rec = retest_recommendation(make_history([30.0, 29.0, 28.0, 27.5, 27.0]))
+    assert rec["median_cadence_days"] == 30.5
+
+
 def test_retest_single_test_defaults_to_plateau_interval():
     rec = retest_recommendation(make_history([25.0]))
     assert rec["median_cadence_days"] is None

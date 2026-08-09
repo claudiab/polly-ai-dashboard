@@ -15,10 +15,9 @@ import sqlite3
 from datetime import date, timedelta
 from pathlib import Path
 
+from .db import DB_PATH
 from .norms import NORM_BANDS
 from .physics import body_density_from_bf, underwater_weight, water_density
-
-DB_PATH = Path(__file__).resolve().parent.parent / "hydro.db"
 
 SCHEMA = """
 DROP TABLE IF EXISTS tests;

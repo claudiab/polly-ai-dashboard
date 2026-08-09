@@ -7,13 +7,15 @@ import sqlite3
 import pytest
 
 from src.physics import bf_from_body_density, body_density_from_weighing, water_density
-from src.seed import DB_PATH, seed
+from src.seed import seed
 
 
 @pytest.fixture(scope="module")
-def rows():
-    seed()  # deterministic; also proves reseeding works
-    conn = sqlite3.connect(DB_PATH)
+def rows(tmp_path_factory):
+    db_path = tmp_path_factory.mktemp("seed") / "hydro-test.db"
+    seed(db_path)
+    seed(db_path)  # deterministic; also proves reseeding works
+    conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     try:
         yield conn.execute("SELECT * FROM tests").fetchall()

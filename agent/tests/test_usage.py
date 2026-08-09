@@ -30,6 +30,12 @@ def test_summary_shape(tmp_db):
     assert usage.summary("1999-01-01")["totals"]["calls"] == 0
 
 
+def test_null_bucket_counts_unattributed_spend(tmp_db):
+    usage.log_usage("chat", "fake", 7, 3)  # no client id, no contextvar
+    assert usage.tokens_today(None) == 10
+    assert usage.tokens_today(1) == 0
+
+
 def test_contextvar_attribution(tmp_db):
     token = usage.current_client_id.set(7)
     try:

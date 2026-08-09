@@ -1,14 +1,18 @@
 """Pure math for the goal planner and retest advisor (no LLM here)."""
 
 import math
+import statistics
 from datetime import date, timedelta
 
-from .report import compute_trends
+from .report import DAYS_PER_MONTH, compute_trends
 
 # Sustainable body-fat reduction rates, %-points per month.
 MIN_RATE = 0.3
 MAX_RATE = 1.0
 DEFAULT_RATE = 0.5
+# Beyond this horizon a plan is flagged infeasible — and milestone enumeration
+# stops there too, so an absurd target can't allocate an unbounded list.
+MAX_FEASIBLE_MONTHS = 24
 
 
 def plan_goal(tests: list[dict], target_bf_pct: float) -> dict:
@@ -34,10 +38,10 @@ def plan_goal(tests: list[dict], target_bf_pct: float) -> dict:
 
     months = math.ceil((current - target_bf_pct) / rate)
     milestones = []
-    for m in range(1, months + 1):
+    for m in range(1, min(months, MAX_FEASIBLE_MONTHS) + 1):
         milestones.append(
             {
-                "date": (last_date + timedelta(days=round(30.44 * m))).isoformat(),
+                "date": (last_date + timedelta(days=round(DAYS_PER_MONTH * m))).isoformat(),
                 "target_bf_pct": round(max(current - rate * m, target_bf_pct), 1),
             }
         )
@@ -48,7 +52,7 @@ def plan_goal(tests: list[dict], target_bf_pct: float) -> dict:
         "already_achieved": False,
         "monthly_rate_pct": round(rate, 2),
         "months": months,
-        "feasible": months <= 24,
+        "feasible": months <= MAX_FEASIBLE_MONTHS,
         "note": (
             "Paced on your own recent rate of change."
             if observed < 0
@@ -68,8 +72,7 @@ def retest_recommendation(tests: list[dict]) -> dict:
         ).days
         for i in range(1, len(tests))
     ]
-    gaps.sort()
-    median_gap = gaps[len(gaps) // 2] if gaps else None
+    median_gap = statistics.median(gaps) if gaps else None
 
     slope = compute_trends(tests)["body_fat_pct"]["slope_per_month"] if len(tests) > 1 else 0.0
     rate = abs(slope)

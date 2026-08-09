@@ -17,7 +17,8 @@ Next.js app (:3000)
    |  rewrites (/api/data/*)   \  AG-UI protocol (server-to-server)
    v                            v
 FastAPI (Python, :8123)
-  - REST: /api/clients, /api/clients/{id}/tests, /api/norms   (SQLite mock data)
+  - REST: /health, /api/clients, /api/clients/{id}, /api/clients/{id}/tests,
+          /api/norms, /api/usage   (SQLite mock data + LLM spend metering)
   - /agent         LangGraph chat agent (context, frontend tools, generative UI)
   - /report-agent  LangGraph report pipeline (CoAgent shared-state streaming)
 ```

@@ -18,8 +18,6 @@ NORM_BANDS: list[tuple[str, int, int, float, float, float, float]] = [
     ("F", 60, 79, 23.2, 27.1, 30.8, 35.4),
 ]
 
-CATEGORIES = ["excellent", "good", "average", "below average", "at risk"]
-
 
 def classify(body_fat_pct: float, band: dict) -> str:
     if body_fat_pct <= band["excellent_max"]:

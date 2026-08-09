@@ -19,9 +19,14 @@ export function ReportPanel({ clientId }: { clientId: number }) {
     updates: [UseAgentUpdate.OnStateChanged, UseAgentUpdate.OnRunStatusChanged],
   });
   const state = (agent.state ?? {}) as ReportAgentState;
-  const phase = state.phase ?? "idle";
-  const sections = state.report?.sections ?? [];
+  // The agent state is shared across the app — after a client switch it still
+  // holds the PREVIOUS client's report. Render (and cache-bypass) only state
+  // that belongs to the currently selected client.
+  const stateIsForClient = state.client_id === clientId;
+  const phase = stateIsForClient ? (state.phase ?? "idle") : "idle";
+  const sections = stateIsForClient ? (state.report?.sections ?? []) : [];
   const running = phase !== "idle" && phase !== "done" && phase !== "error";
+  const currentIdx = STEPS.findIndex((s) => s.phase === phase);
 
   const generate = () => {
     // Shared-state write from the app -> agent, then a run; the graph reads
@@ -51,7 +56,7 @@ export function ReportPanel({ clientId }: { clientId: number }) {
         <button
           onClick={generate}
           disabled={!isReady || running}
-          className="rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background transition-opacity disabled:opacity-40"
+          className="rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
         >
           {running ? "Generating…" : sections.length > 0 ? "Regenerate" : "Generate report"}
         </button>
@@ -60,7 +65,6 @@ export function ReportPanel({ clientId }: { clientId: number }) {
       {phase !== "idle" && (
         <ol className="mt-4 flex flex-wrap gap-2 text-xs">
           {STEPS.map((step, i) => {
-            const currentIdx = STEPS.findIndex((s) => s.phase === phase);
             const status =
               phase === "error" ? "error" : i < currentIdx ? "done" : i === currentIdx ? "active" : "todo";
             return (
@@ -89,7 +93,7 @@ export function ReportPanel({ clientId }: { clientId: number }) {
       )}
 
       {sections.length > 0 && (
-        <div className="mt-4 space-y-4">
+        <div className="mt-4 max-w-[65ch] space-y-4">
           {sections.map((s) => (
             <section key={s.title}>
               <h3 className="text-sm font-semibold">{s.title}</h3>

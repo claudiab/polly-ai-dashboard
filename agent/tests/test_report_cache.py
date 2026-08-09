@@ -1,5 +1,3 @@
-import sqlite3
-
 import pytest
 
 import src.report_agent as report_agent_module
@@ -22,6 +20,16 @@ def test_put_get_roundtrip_and_replace(tmp_db):
     assert report_cache.get_report(1, 8) is None  # new test id = new key
 
 
+def test_corrupt_cache_row_treated_as_miss(tmp_db):
+    import sqlite3
+    from contextlib import closing
+
+    report_cache.put_report(1, 7, {"sections": []})
+    with closing(sqlite3.connect(db.DB_PATH)) as conn, conn:
+        conn.execute("UPDATE report_cache SET report_json = 'not json{'")
+    assert report_cache.get_report(1, 7) is None
+
+
 def _run(client_id: int, thread: str, force: bool = False) -> dict:
     return report_graph.invoke(
         {
@@ -37,16 +45,11 @@ def _run(client_id: int, thread: str, force: bool = False) -> dict:
     )
 
 
-def test_graph_caches_and_skips_llm_on_second_run(monkeypatch):
-    # Runs against the real seeded hydro.db with the scripted model.
+def test_graph_caches_and_skips_llm_on_second_run(seeded_tmp_db, monkeypatch):
     monkeypatch.setenv("MODEL_ID", "fake")
     client_id = 2
     tests = db.get_tests(client_id)
-    assert tests, "seeded db expected (run: uv run python -m src.seed)"
     latest = tests[-1]["id"]
-    with sqlite3.connect(db.DB_PATH) as conn:
-        conn.execute("CREATE TABLE IF NOT EXISTS report_cache (client_id, latest_test_id, report_json, created_at, PRIMARY KEY (client_id, latest_test_id))")
-        conn.execute("DELETE FROM report_cache WHERE client_id = ?", (client_id,))
 
     first = _run(client_id, "cache-t1")
     assert first["phase"] == "done"

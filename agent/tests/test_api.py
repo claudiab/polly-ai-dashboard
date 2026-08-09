@@ -17,14 +17,14 @@ from src.limits import DEFAULT_CAP
 
 
 @pytest.fixture()
-def client():
+def client(seeded_tmp_db):
     return TestClient(main.app)
 
 
 def test_health_and_client_endpoints(client):
     assert client.get("/health").json() == {"status": "ok"}
     clients = client.get("/api/clients").json()
-    assert clients, "seeded db expected (run: uv run python -m src.seed)"
+    assert clients
     one = client.get(f"/api/clients/{clients[0]['id']}").json()
     assert one["id"] == clients[0]["id"]
     assert isinstance(one["age"], int)
@@ -44,11 +44,19 @@ def test_norms_lowercase_sex_normalized(client):
     assert band["age_min"] <= 25 <= band["age_max"]
 
 
-def test_agent_post_refused_once_over_daily_cap(client, tmp_path, monkeypatch):
+def test_agent_post_refused_once_over_daily_cap(client, monkeypatch):
     # Middleware must 429 before the agent (or any model) is touched.
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "cap-test.db")
     monkeypatch.delenv("DAILY_TOKEN_CAP", raising=False)
     usage.log_usage("chat", "fake", DEFAULT_CAP, 1, client_id=42)
     res = client.post("/agent", json={"state": {"client_id": 42}})
     assert res.status_code == 429
     assert "budget" in res.json()["detail"].lower()
+    assert int(res.headers["retry-after"]) >= 1
+
+
+def test_agent_post_unattributed_draws_null_bucket(client, monkeypatch):
+    # No extractable client id is NOT a free tier: the shared NULL bucket caps it.
+    monkeypatch.delenv("DAILY_TOKEN_CAP", raising=False)
+    usage.log_usage("chat", "fake", DEFAULT_CAP, 1, client_id=None)
+    res = client.post("/agent", json={"foo": "no id here"})
+    assert res.status_code == 429

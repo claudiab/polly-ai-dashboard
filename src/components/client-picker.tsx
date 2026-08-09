@@ -11,9 +11,9 @@ interface Props {
 export function ClientPicker({ clients, selectedId, onSelect }: Props) {
   return (
     <label className="flex items-center gap-2 text-sm">
-      <span className="text-zinc-500">Viewing as</span>
+      <span className="text-[var(--viz-muted)]">Viewing as</span>
       <select
-        className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
+        className="rounded-md border border-black/10 bg-[var(--viz-surface)] px-3 py-1.5 text-sm font-medium shadow-sm dark:border-white/10"
         value={selectedId ?? ""}
         onChange={(e) => onSelect(Number(e.target.value))}
       >

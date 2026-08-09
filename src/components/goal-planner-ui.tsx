@@ -34,7 +34,7 @@ export function GoalConfirm({ args, status, respond }: ConfirmProps) {
       </p>
       <div className="mt-3 flex gap-2">
         <button
-          className="rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background disabled:opacity-40"
+          className="rounded-md bg-foreground px-3 py-1.5 text-xs font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
           disabled={!respond}
           onClick={() => {
             setAnswered("confirmed");
@@ -44,7 +44,7 @@ export function GoalConfirm({ args, status, respond }: ConfirmProps) {
           Confirm goal
         </button>
         <button
-          className="rounded-md border border-black/10 px-3 py-1.5 text-xs text-[var(--viz-text-secondary)] disabled:opacity-40 dark:border-white/10"
+          className="rounded-md border border-black/10 px-3 py-1.5 text-xs text-[var(--viz-text-secondary)] transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 dark:border-white/10 dark:hover:bg-white/10"
           disabled={!respond}
           onClick={() => {
             setAnswered("cancelled");

@@ -8,7 +8,7 @@
   --viz-surface: #fcfcfb;
   --viz-series-1: #2a78d6;
   --viz-text-secondary: #52514e;
-  --viz-muted: #898781;
+  --viz-muted: #6f6d67; /* ≥4.5:1 on --background for small-label text (WCAG AA) */
   --viz-grid: #e1e0d9;
   --viz-axis: #c3c2b7;
   --viz-band: rgba(11, 11, 11, 0.035);

@@ -64,8 +64,18 @@ class ScriptedChatModel(BaseChatModel):
             )
         elif ("goal" in text or "get to" in text) and percent:
             # Three-step flow: HITL confirm -> backend plan tool -> summary.
+            # A "Not now" click answers the confirm tool with "cancelled" —
+            # honor it instead of planning anyway.
+            cancelled = any(
+                m.type == "tool" and "cancel" in str(m.content).lower() for m in after
+            )
             target = float(percent.group(1))
-            if "confirm_goal_target" not in called:
+            if cancelled:
+                msg = AIMessage(
+                    content="(fake model) No problem — we'll skip the plan. "
+                    "Tell me a new target whenever you're ready."
+                )
+            elif "confirm_goal_target" not in called:
                 msg = call("confirm_goal_target", {"target_bf_pct": target})
             elif "create_goal_plan" not in called:
                 msg = call("create_goal_plan", {"client_id": demo_client, "target_bf_pct": target})

@@ -49,7 +49,14 @@ def fetch_history(state: ReportState) -> dict:
     client = db.get_client(client_id) if client_id else None
     if client is None:
         return {"phase": "error", "report": {"sections": []}}
+    # This state streams to the browser via AG-UI snapshots — drop PII the
+    # report doesn't need.
+    client = {k: v for k, v in client.items() if k != "email"}
     tests = db.get_tests(client_id)
+    # No history -> nothing to report on; without this the pipeline would
+    # write confident prose about a fabricated 0.0% body fat.
+    if not tests:
+        return {"phase": "error", "report": {"sections": []}}
     # Cache hit: the report for this exact test history already exists — skip
     # the whole pipeline (and its 5 LLM calls) and jump straight to END.
     if tests and not state.get("force"):

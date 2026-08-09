@@ -22,6 +22,17 @@ def test_extract_from_chat_context_dict_value():
     assert extract_client_id(body) == 5
 
 
+def test_extract_rejects_bool_id():
+    # bool is an int subclass; client_id: true must not become client 1.
+    assert extract_client_id(json.dumps({"state": {"client_id": True}}).encode()) is None
+
+
+def test_seconds_to_utc_midnight_in_range():
+    from src.limits import _seconds_to_utc_midnight
+
+    assert 1 <= _seconds_to_utc_midnight() <= 86400
+
+
 def test_extract_absent_or_garbage():
     assert extract_client_id(b"not json at all") is None
     assert extract_client_id(json.dumps({"state": {}}).encode()) is None

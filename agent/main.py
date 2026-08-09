@@ -19,6 +19,13 @@ from src.agent import graph  # noqa: E402
 from src.limits import DailyCapMiddleware  # noqa: E402
 from src.report_agent import report_graph  # noqa: E402
 
+# A fresh checkout has no database (hydro.db is gitignored) — seed it so the
+# API doesn't 500 with "no such table" on first run.
+if not db.DB_PATH.exists():
+    from src.seed import seed  # noqa: E402
+
+    seed()
+
 app = FastAPI(title="Hydro Portal API")
 app.add_middleware(DailyCapMiddleware)
 
@@ -85,4 +92,6 @@ def get_norms(sex: str, age: int) -> dict:
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("main:app", host="0.0.0.0", port=8123, reload=True)
+    # Localhost only: the Next.js rewrite proxy is the sole intended consumer,
+    # and this API is unauthenticated by design.
+    uvicorn.run("main:app", host="127.0.0.1", port=8123, reload=True)

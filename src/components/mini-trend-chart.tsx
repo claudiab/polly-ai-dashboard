@@ -28,7 +28,14 @@ export function MiniTrendChart({ tests, metric }: { tests: HydroTest[]; metric: 
             <Tooltip
               formatter={(v) => [`${Number(v).toFixed(1)} ${unit}`, label]}
               labelFormatter={() => ""}
-              contentStyle={{ fontSize: 11, padding: "2px 8px" }}
+              contentStyle={{
+                fontSize: 11,
+                padding: "2px 8px",
+                background: "var(--viz-surface)",
+                border: "1px solid var(--viz-grid)",
+                borderRadius: 6,
+                color: "var(--foreground)",
+              }}
             />
             <Line
               type="monotone"
